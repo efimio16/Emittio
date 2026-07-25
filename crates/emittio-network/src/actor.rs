@@ -51,6 +51,18 @@ impl NetworkActor {
         // self.callbacks.insert((*peer_id, payload_id), callback);
     }
 
+    #[command]
+    async fn reply(&mut self, peer_id: PeerId, reply: Reply, #[callback] callback: Result<(), NetworkError>) {
+        ok_or_reply!(callback, {
+            self.send(&peer_id, &FrameData::Reply(reply)).await?;
+
+            Ok(())
+        });
+
+        callback.send(Ok(())).ok();
+        // self.callbacks.insert((*peer_id, payload_id), callback);
+    }
+
     async fn send(&mut self, peer_id: &PeerId, data: &FrameData) -> Result<(), NetworkError> {
         let session = self.select_session(&peer_id).await?;
 

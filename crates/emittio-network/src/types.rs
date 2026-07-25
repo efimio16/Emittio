@@ -3,7 +3,7 @@ use emittio_crypto::{ciphertext::Sealed, id::Id, kem::{Capsule, PublicKey}};
 use serde::{Deserialize, Serialize};
 use serde_big_array::BigArray;
 
-use crate::query::Query;
+use crate::{query::Query, reply::Reply};
 
 #[derive(Serialize, Deserialize)]
 pub struct Handshake {
@@ -17,7 +17,7 @@ pub type PayloadId = u64;
 #[derive(Serialize, Deserialize)]
 pub enum FrameData {
     Query(Query),
-    Reply(Bytes),
+    Reply(Reply),
     Chunk(Bytes),
 }
 
