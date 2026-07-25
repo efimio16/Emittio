@@ -24,7 +24,7 @@ pub enum PeerSelection {
 }
 
 /// Network-level query struct with a data in raw bytes and configs about its destination and verification
-#[derive(Serialize, Deserialize, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Query {
     /// The query's data in bytes
     pub bytes: Bytes,
@@ -34,6 +34,12 @@ pub struct Query {
     pub method_id: u16,
     /// Identifies a single query instance. Used to match query with a reply
     pub query_id: u16,
+}
+
+impl Query {
+    pub fn parse<T: Queryable>(&self) -> Result<T, NetworkError> {
+        Ok(postcard::from_bytes(&self.bytes)?)
+    }
 }
 
 pub trait Queryable: Serialize + DeserializeOwned {

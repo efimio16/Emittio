@@ -1,7 +1,7 @@
 use convert_case::{Case, Casing};
 use proc_macro::TokenStream;
 use quote::{ToTokens, format_ident, quote};
-use syn::{Attribute, FnArg, ImplItem, ItemImpl, Meta, Pat, parse_macro_input, parse_quote};
+use syn::{Attribute, FnArg, ImplItem, ItemImpl, Pat, parse_macro_input, parse_quote};
 
 #[proc_macro_attribute]
 pub fn actor(_args: TokenStream, item: TokenStream) -> TokenStream {
@@ -25,7 +25,8 @@ pub fn actor(_args: TokenStream, item: TokenStream) -> TokenStream {
             ImplItem::Fn(impl_item_fn) => {
                 if let Some(_) = find_and_remove_attr(&mut impl_item_fn.attrs, "command") {
                     let fn_name = &impl_item_fn.sig.ident;
-                    let cmd_var_ident = format_ident!("{}", fn_name.to_string().to_case(Case::Pascal));
+                    let cmd_var_ident =
+                        format_ident!("{}", fn_name.to_string().to_case(Case::Pascal));
 
                     let mut cmd_arg_idents = Vec::new();
                     let mut cmd_arg_types = Vec::new();
@@ -109,7 +110,7 @@ pub fn actor(_args: TokenStream, item: TokenStream) -> TokenStream {
             _ => {}
         }
     }
-    
+
     TokenStream::from(quote! {
         enum #cmd_ident {
             #(#cmd_variants,)*
@@ -128,7 +129,7 @@ pub fn actor(_args: TokenStream, item: TokenStream) -> TokenStream {
             type Handle = #handle_ident;
             fn run(mut self, token: ::actorify::tokio_util::sync::CancellationToken) -> (Self::Handle, impl Future<Output = ()> + Send) {
                 let (tx, mut rx) = ::actorify::Channel::new(1024);
-                
+
                 (
                     #handle_ident(tx),
                     async move {
@@ -154,37 +155,8 @@ pub fn actor(_args: TokenStream, item: TokenStream) -> TokenStream {
     })
 }
 
-fn find_and_remove_attr(
-    attrs: &mut Vec<Attribute>,
-    name: &str,
-) -> Option<Attribute> {
-    let index = attrs
-        .iter()
-        .position(|a| a.path().is_ident(name))?;
+fn find_and_remove_attr(attrs: &mut Vec<Attribute>, name: &str) -> Option<Attribute> {
+    let index = attrs.iter().position(|a| a.path().is_ident(name))?;
 
     Some(attrs.remove(index))
-}
-
-fn extract_docs(attrs: &[Attribute]) -> String {
-    attrs
-        .iter()
-        .filter_map(|attr| {
-            if attr.path().is_ident("doc") {
-                match &attr.meta {
-                    Meta::NameValue(nv) => {
-                        if let syn::Expr::Lit(expr) = &nv.value {
-                            if let syn::Lit::Str(s) = &expr.lit {
-                                return Some(s.value());
-                            }
-                        }
-                        None
-                    }
-                    _ => None,
-                }
-            } else {
-                None
-            }
-        })
-        .collect::<Vec<_>>()
-        .join("\n")
 }
